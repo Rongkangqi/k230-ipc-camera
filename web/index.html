@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f4f6f4" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/app.css" />
+    <title>栖望 · 家庭摄像机</title>
+    <script src="/app.js" defer></script>
+    <script src="/controls.js" defer></script>
+  </head>
+  <body>
+    <section id="entry" hidden>
+      <div class="welcome">
+        <div class="brand">
+          <img src="/mark.svg" alt="" />栖望<span>HOME</span>
+        </div>
+        <form id="login">
+          <h1>欢迎回家</h1>
+          <p id="intro">登录家庭网关，查看摄像机和本地录像。</p>
+          <label for="password">家庭访问密码</label>
+          <div class="input">
+            <input
+              type="password"
+              required
+              id="password"
+              autocomplete="current-password"
+              placeholder="输入访问密码"
+            /><button
+              id="reveal"
+              aria-label="显示密码"
+              type="button"
+              data-i="eye"
+            ></button>
+          </div>
+          <button type="submit" class="primary">
+            进入控制台<i data-i="right"></i>
+          </button>
+          <p id="loginError" role="alert"></p>
+        </form>
+        <small><i data-i="lock"></i> 本地连接 · 音视频不上传云端</small>
+      </div>
+      <div class="hero"><span>示意画面</span></div>
+    </section>
+    <div id="app" hidden>
+      <header>
+        <div class="wrap head">
+          <div class="brand">
+            <img src="/mark.svg" alt="" />栖望<span>HOME</span>
+          </div>
+          <nav>
+            <button data-tab="live" class="on">
+              <i data-i="cam"></i>实时看护</button
+            ><button data-tab="history"><i data-i="clock"></i>录像回放</button
+            ><button data-tab="settings"><i data-i="tune"></i>设备设置</button>
+          </nav>
+          <div class="row">
+            <button
+              id="notify"
+              class="round"
+              title="开启本页事件通知"
+              aria-label="开启本页事件通知"
+              data-i="bell"
+            ></button
+            ><button
+              id="exit"
+              class="round"
+              title="退出登录"
+              aria-label="退出登录"
+              data-i="exit"
+            ></button>
+          </div>
+        </div>
+      </header>
+      <main class="wrap">
+        <div id="warning" role="alert" hidden></div>
+        <section id="live">
+          <div class="title">
+            <div>
+              <div class="row name">
+                <h1 id="name">客厅</h1>
+                <span id="network" class="badge"></span>
+              </div>
+              <p id="source"></p>
+            </div>
+            <div id="modes" class="tabs">
+              <button data-mode="home"><i data-i="home"></i>在家</button
+              ><button data-mode="away"><i data-i="shield"></i>离家</button
+              ><button data-mode="schedule"><i data-i="moon"></i>定时</button>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="column">
+              <article class="monitor">
+                <div id="player">
+                  <div id="scale">
+                    <img alt="" id="frame" /><video
+                      id="hdPlayer"
+                      muted
+                      playsinline
+                      hidden
+                    ></video>
+                    <div id="targets"></div>
+                  </div>
+                  <div id="topline">
+                    <span class="pill"
+                      ><b></b><span id="stream">实时</span></span
+                    ><time id="clock"></time><span id="res"></span>
+                  </div>
+                  <div id="placeholder">
+                    <i data-i="cam"></i><span id="reason">正在连接摄像机…</span
+                    ><button class="primary" id="resume" hidden>
+                      恢复预览
+                    </button>
+                  </div>
+                  <div class="overlay">
+                    <button
+                      id="listen"
+                      aria-label="收听"
+                      title="收听"
+                      data-i="mute"
+                    ></button>
+                    <div class="spacer"></div>
+                    <button
+                      id="detect"
+                      title="识别框"
+                      aria-label="识别框"
+                      data-i="scan"
+                    ></button
+                    ><button
+                      id="zoom"
+                      title="数码变焦"
+                      aria-label="数码变焦"
+                      data-i="zoom"
+                    ></button
+                    ><button
+                      aria-label="全屏"
+                      title="全屏"
+                      id="full"
+                      data-i="full"
+                    ></button>
+                  </div>
+                </div>
+                <div class="actions">
+                  <button id="shot"><i data-i="shot"></i>抓拍</button
+                  ><button id="record">
+                    <i data-i="rec"></i><span>保存片段</span>
+                  </button>
+                  <button id="talk" class="primary">
+                    <i data-i="mic"></i>按住说话
+                  </button>
+                  <button id="privacy">
+                    <i data-i="off"></i><span>隐私模式</span></button
+                  ><button id="area"><i data-i="zone"></i>检测区域</button>
+                </div>
+              </article>
+              <article class="timeline">
+                <div class="split">
+                  <h2>今日时间轴</h2>
+                  <div class="legend">
+                    <span>事件</span><span>连续录像</span>
+                  </div>
+                </div>
+                <div id="track" aria-label="今日录像时间轴"></div>
+                <div class="ticks">
+                  <span>00:00</span><span>04:00</span><span>08:00</span
+                  ><span>12:00</span><span>16:00</span><span>20:00</span
+                  ><span>24:00</span>
+                </div>
+              </article>
+            </div>
+            <aside class="column">
+              <article class="feed">
+                <div class="split">
+                  <h2>最近动态</h2>
+                  <button id="more" class="text">
+                    全部录像<i data-i="next"></i>
+                  </button>
+                </div>
+                <div class="filters" id="chips">
+                  <button class="on" data-kind="alerts">全部</button
+                  ><button data-kind="person">人形</button
+                  ><button data-kind="pet">宠物</button
+                  ><button data-kind="motion">移动</button>
+                </div>
+                <div id="recent"></div>
+              </article>
+              <article class="storage">
+                <div class="row">
+                  <div class="tile"><i data-i="disk"></i></div>
+                  <div>
+                    <h3>本地存储</h3>
+                    <p id="usage"></p>
+                  </div>
+                  <button
+                    data-open="settings"
+                    aria-label="存储设置"
+                    class="link"
+                    data-i="next"
+                  ></button>
+                </div>
+                <progress value="0" max="1"></progress>
+              </article>
+            </aside>
+          </div>
+        </section>
+        <section id="history" hidden>
+          <div class="title">
+            <div>
+              <h1>录像回放</h1>
+              <p>根据日期查找家庭动态，收藏重要时刻。</p>
+            </div>
+            <div class="row controls">
+              <input type="date" id="date" aria-label="录像日期" /><button
+                id="allDays"
+              >
+                全部日期</button
+              ><select id="filter" aria-label="录像类型">
+                <option value="">全部录像</option>
+                <option value="star">已收藏</option>
+                <option value="person">人形出现</option>
+                <option value="pet">宠物活动</option>
+                <option value="motion">画面移动</option>
+                <option value="linger">区域逗留</option>
+                <option value="cover">疑似遮挡</option>
+                <option value="manual">手动录像</option>
+                <option value="continuous">连续录像</option>
+              </select>
+            </div>
+          </div>
+          <div id="library"></div>
+          <button id="nextPage" hidden>加载更多</button>
+        </section>
+        <section id="settings" hidden>
+          <div class="title">
+            <div>
+              <h1>设备设置</h1>
+              <p id="detail"></p>
+            </div>
+          </div>
+          <form id="config">
+            <div class="column">
+              <article>
+                <h2>画面区域</h2>
+                <div class="filters">
+                  <button type="button" class="on" data-draw="zone">
+                    检测区域</button
+                  ><button type="button" data-draw="mask">隐私遮挡</button>
+                </div>
+                <div id="editor">
+                  <img alt="" id="editImg" />
+                  <div id="box"></div>
+                </div>
+                <div class="split">
+                  <p id="hint">拖动画面，框选需要关注的区域。</p>
+                  <button type="button" id="clear" class="text">重置</button>
+                </div>
+              </article>
+              <article>
+                <h2>录像与存储</h2>
+                <label
+                  >连续录像<input type="checkbox" name="continuous"
+                /></label>
+                <p>
+                  开启后在网关按约 30
+                  秒分段保存，无声录像。空间不足时自动覆盖最旧的未收藏片段。
+                </p>
+                <p id="location"></p>
+              </article>
+            </div>
+            <div class="column">
+              <article>
+                <h2>摄像机</h2>
+                <label
+                  >设备名称<input name="name" maxlength="20" required
+                /></label>
+                <label id="lightRow"
+                  >弱光提亮<input type="checkbox" name="enhance"
+                /></label>
+                <label id="hdRow"
+                  >720P 硬件编码 · 实验功能<input type="checkbox" name="hd"
+                /></label>
+                <p id="privacyInfo"></p>
+              </article>
+              <article>
+                <h2>智能看护</h2>
+                <label>宠物提醒<input type="checkbox" name="pets" /></label
+                ><label>移动提醒<input type="checkbox" name="motion" /></label>
+                <label
+                  >置信度阈值<output id="thresholdValue"></output
+                  ><input
+                    name="threshold"
+                    type="range"
+                    min="0.2"
+                    max="0.95"
+                    step="0.05"
+                /></label>
+                <label
+                  >逗留提醒（秒）<input
+                    name="linger"
+                    type="number"
+                    min="3"
+                    max="300"
+                    required
+                /></label>
+                <label
+                  >定时布防
+                  <div class="row">
+                    <input name="start" type="time" required /><span>至</span
+                    ><input name="end" type="time" required /></div
+                ></label>
+                <p>
+                  定时模式按浏览器所在时区生效，支持跨午夜。在家模式关闭自动事件录像，连续录像需单独关闭。
+                </p>
+              </article>
+              <button type="submit" class="primary">保存设置</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+    <dialog id="playback">
+      <div class="split">
+        <div>
+          <h2 id="kind"></h2>
+          <p id="when"></p>
+        </div>
+        <button
+          title="关闭"
+          aria-label="关闭"
+          class="round"
+          id="close"
+          data-i="close"
+        ></button>
+      </div>
+      <video controls playsinline id="movie"></video>
+      <div class="row">
+        <button id="star"><i data-i="star"></i><span>收藏</span></button
+        ><a download id="download"><i data-i="save"></i>下载 MP4</a
+        ><button id="delete"><i data-i="trash"></i>删除</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

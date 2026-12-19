@@ -1,0 +1,17 @@
+.venv/
+.state/
+.demo/
+*.pem
+*.key
+*.sqlite*
+*.mp4
+*.img*
+*.kmodel
+*.log
+__pycache__/
+*.pyc
+dist/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.env*

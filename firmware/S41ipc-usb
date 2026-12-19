@@ -1,0 +1,6 @@
+#!/bin/sh
+# Use the board's stock ADB gadget only for commissioning and local maintenance.
+if [ -f /etc/ipc/config.json ] && [ ! -f /etc/ipc/debug ]; then
+    exec /usr/bin/ipc-usb "$1"
+fi
+exec /bin/sh /usr/lib/ipc-setup "$1"
